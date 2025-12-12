@@ -1,8 +1,15 @@
 #include "FileManager.h"
 #include <fstream>
 #include <iostream>
+
+// cross-platform directory creation
+#ifdef _WIN32
+#include <direct.h>
+#define mkdir(dir, mode) _mkdir(dir)
+#else
 #include <sys/stat.h>
 #include <sys/types.h>
+#endif
 
 // define konstanta
 const std::string FileManager::DATABASE_DIR = "database/";

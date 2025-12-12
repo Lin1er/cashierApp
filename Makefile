@@ -10,8 +10,20 @@ UTIL_DIR = $(SRC_DIR)/utils
 BUILD_DIR = build
 BIN_DIR = bin
 
-# Target executable
-TARGET = $(BIN_DIR)/cashierApp
+# Target executable (cross-platform)
+ifeq ($(OS),Windows_NT)
+    TARGET = $(BIN_DIR)/cashierApp.exe
+    RM = del /Q /F
+    RMDIR = rmdir /S /Q
+    MKDIR = mkdir
+    PATHSEP = \\
+else
+    TARGET = $(BIN_DIR)/cashierApp
+    RM = rm -f
+    RMDIR = rm -rf
+    MKDIR = mkdir -p
+    PATHSEP = /
+endif
 
 # Source files
 SOURCES = $(SRC_DIR)/main.cpp \
@@ -59,7 +71,12 @@ run: all
 # Clean build files
 clean:
 	@echo "Cleaning build files..."
-	rm -rf $(BUILD_DIR) $(BIN_DIR)
+ifeq ($(OS),Windows_NT)
+	@if exist $(BUILD_DIR) $(RMDIR) $(BUILD_DIR)
+	@if exist $(BIN_DIR) $(RMDIR) $(BIN_DIR)
+else
+	$(RMDIR) $(BUILD_DIR) $(BIN_DIR)
+endif
 	@echo "Clean complete!"
 
 # Clean everything including database
