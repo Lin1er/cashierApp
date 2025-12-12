@@ -1,10 +1,11 @@
 # Aplikasi Kasir (Cashier App)
 
-Tugas besar mata kuliah Pemrograman Berorientasi Objek (OOP).
+Tugas mata kuliah Pemrograman Dasar.
 
 ## Deskripsi
 
 Aplikasi kasir sederhana yang dibuat menggunakan C++ dengan konsep OOP. Aplikasi ini bisa digunakan untuk mengelola produk dan melakukan transaksi penjualan.
+Untuk saat ini tidak ada integrasi dengan pembayaran tingkat lanjut.
 
 ## Fitur
 
@@ -138,7 +139,7 @@ END
 - Windows: Menggunakan `cls`
 - Sudah di-handle otomatis dengan preprocessor
 
-## Pengembangan Selanjutnya
+## Pengembangan Selanjutnya (kalo mau di kembangin >_<)
 
 - [ ] Fitur search produk
 - [ ] Export laporan ke CSV
@@ -148,8 +149,4 @@ END
 
 ## Credits
 
-Dibuat untuk memenuhi tugas besar mata kuliah OOP.
-
-## License
-
-Free to use untuk keperluan akademik.
+Dibuat untuk memenuhi tugas mata kuliah Pemrograman Dasar.
