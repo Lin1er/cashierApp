@@ -1,0 +1,175 @@
+@startuml CashierApp_ClassDiagram
+
+' Style configuration
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor LightBlue
+    BorderColor Black
+    ArrowColor Black
+}
+
+' Models Package
+package "Models" {
+    class Product {
+        - id: int
+        - name: string
+        - price: double
+        - stock: int
+        --
+        + Product()
+        + Product(id, name, price, stock)
+        + getId(): int
+        + getName(): string
+        + getPrice(): double
+        + getStock(): int
+        + setId(id: int): void
+        + setName(name: string): void
+        + setPrice(price: double): void
+        + setStock(stock: int): void
+        + reduceStock(quantity: int): void
+        + addStock(quantity: int): void
+        + display(): void
+        + toFileFormat(): string
+        + {static} fromFileFormat(line: string): Product
+    }
+
+    class TransactionItem {
+        - product: Product
+        - quantity: int
+        - subtotal: double
+        --
+        + TransactionItem()
+        + TransactionItem(product: Product, quantity: int)
+        + getProduct(): Product
+        + getQuantity(): int
+        + getSubtotal(): double
+        + display(): void
+        + toFileFormat(): string
+        + {static} fromFileFormat(line: string): TransactionItem
+    }
+
+    class Transaction {
+        - transactionId: int
+        - items: vector<TransactionItem>
+        - total: double
+        - payment: double
+        - change: double
+        - dateTime: string
+        --
+        + Transaction()
+        + Transaction(id: int)
+        + getId(): int
+        + getTotal(): double
+        + getPayment(): double
+        + getChange(): double
+        + getDateTime(): string
+        + getItems(): vector<TransactionItem>
+        + addItem(item: TransactionItem): void
+        + setPayment(payment: double): void
+        + calculateTotal(): void
+        + displayReceipt(): void
+        + toFileFormat(): string
+        + {static} fromFileFormat(header, items): Transaction
+        - getCurrentDateTime(): string
+    }
+}
+
+' Controllers Package
+package "Controllers" {
+    class InventoryController {
+        - products: vector<Product>
+        - nextId: int
+        --
+        + InventoryController()
+        + addProduct(name, price, stock): void
+        + editProduct(id, name, price, stock): bool
+        + deleteProduct(id: int): bool
+        + findProductById(id: int): Product*
+        + displayAllProducts(): void
+        + displayProductDetails(id: int): void
+        + loadProducts(products: vector<Product>): void
+        + getProducts(): vector<Product>
+        + getProductCount(): int
+        + isEmpty(): bool
+        - updateNextId(): void
+    }
+
+    class TransactionController {
+        - transactions: vector<Transaction>
+        - nextTransactionId: int
+        - inventoryController: InventoryController*
+        --
+        + TransactionController(invController: InventoryController*)
+        + createNewTransaction(): Transaction
+        + addItemToTransaction(transaction, productId, qty): bool
+        + finalizeTransaction(transaction, payment): bool
+        + displayTransactionHistory(): void
+        + displayTransactionById(id: int): void
+        + loadTransactions(transactions: vector<Transaction>): void
+        + getTransactions(): vector<Transaction>
+        + getNextTransactionId(): int
+        - updateNextTransactionId(): void
+    }
+
+    class CashierApp {
+        - inventoryController: InventoryController
+        - transactionController: TransactionController
+        - running: bool
+        --
+        + CashierApp()
+        + run(): void
+        - displayMainMenu(): void
+        - processChoice(choice: int): void
+        - clearScreen(): void
+        - pauseScreen(): void
+        - productManagementMenu(): void
+        - addProductMenu(): void
+        - editProductMenu(): void
+        - deleteProductMenu(): void
+        - viewProductsMenu(): void
+        - newTransactionMenu(): void
+        - viewTransactionHistoryMenu(): void
+        - loadData(): void
+        - saveData(): void
+        - exitApp(): void
+    }
+}
+
+' Utils Package
+package "Utils" {
+    class FileManager {
+        - {static} DATABASE_DIR: string
+        - {static} ITEMS_FILE: string
+        - {static} TRANSACTION_HISTORY_FILE: string
+        --
+        + {static} loadProducts(): vector<Product>
+        + {static} saveProducts(products): bool
+        + {static} loadTransactions(): vector<Transaction>
+        + {static} saveTransaction(transaction): bool
+        + {static} fileExists(filename: string): bool
+        + {static} createDatabaseDir(): void
+    }
+
+    class InputValidator {
+        + {static} getIntInput(prompt, min, max): int
+        + {static} getDoubleInput(prompt, min): double
+        + {static} getStringInput(prompt): string
+        + {static} getConfirmation(prompt): bool
+        + {static} clearInputBuffer(): void
+    }
+}
+
+' Relationships
+TransactionItem *-- Product : contains
+Transaction *-- TransactionItem : contains many
+InventoryController o-- Product : manages many
+TransactionController o-- Transaction : manages many
+TransactionController --> InventoryController : uses
+CashierApp *-- InventoryController : has
+CashierApp *-- TransactionController : has
+CashierApp ..> FileManager : uses
+CashierApp ..> InputValidator : uses
+FileManager ..> Product : loads/saves
+FileManager ..> Transaction : loads/saves
+
+@enduml

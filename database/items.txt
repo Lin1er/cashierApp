@@ -1,0 +1,10 @@
+1|Buku Tulis A5|5000.000000|100
+2|Pensil 2B|2000.000000|146
+3|Penghapus Putih|1500.000000|75
+4|Bolpoin Biru|3000.000000|190
+5|Penggaris 30cm|7500.000000|50
+6|Spidol Hitam|8000.000000|80
+7|Correction Tape|12000.000000|40
+8|Stabilo Kuning|10000.000000|60
+9|Map Plastik|2500.000000|120
+10|Kertas HVS A4|35000.000000|30

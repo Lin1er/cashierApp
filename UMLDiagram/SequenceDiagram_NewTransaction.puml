@@ -1,0 +1,93 @@
+@startuml CashierApp_SequenceDiagram_NewTransaction
+
+actor Cashier
+participant ":CashierApp" as App
+participant ":TransactionController" as TController
+participant ":Transaction" as Trans
+participant ":InventoryController" as IController
+participant ":Product" as Prod
+participant ":FileManager" as FM
+
+activate Cashier
+
+Cashier -> App: Select "New Transaction"
+activate App
+
+App -> TController: createNewTransaction()
+activate TController
+TController -> Trans: <<create>>
+TController --> App: return transaction
+deactivate TController
+
+loop [for each item to add]
+    App -> IController: displayAllProducts()
+    activate IController
+    IController --> App: show products
+    deactivate IController
+
+    Cashier -> App: Enter Product ID & Quantity
+
+    App -> TController: addItemToTransaction(transaction, productId, qty)
+    activate TController
+
+    TController -> IController: findProductById(productId)
+    activate IController
+    IController --> TController: return product*
+    deactivate IController
+
+    alt product found and stock sufficient
+        TController -> Prod: reduceStock(qty)
+        activate Prod
+        deactivate Prod
+
+        TController -> Trans: addItem(item)
+        activate Trans
+        Trans -> Trans: calculateTotal()
+        deactivate Trans
+
+        TController --> App: return true
+        App --> Cashier: Item added successfully
+    else product not found or insufficient stock
+        TController --> App: return false
+        App --> Cashier: Error message
+    end
+
+    deactivate TController
+
+    App --> Cashier: Add more items?
+end
+
+Cashier -> App: Enter Payment Amount
+
+App -> TController: finalizeTransaction(transaction, payment)
+activate TController
+
+alt payment >= total
+    TController -> Trans: setPayment(payment)
+    activate Trans
+    Trans -> Trans: calculate change
+    deactivate Trans
+
+    TController --> App: return true
+
+    App -> Trans: displayReceipt()
+    activate Trans
+    Trans --> Cashier: Show receipt
+    deactivate Trans
+
+    App -> FM: saveTransaction(transaction)
+    activate FM
+    FM --> App: success
+    deactivate FM
+
+    App --> Cashier: Transaction completed!
+else payment < total
+    TController --> App: return false
+    App --> Cashier: Insufficient payment
+end
+
+deactivate TController
+deactivate App
+deactivate Cashier
+
+@enduml

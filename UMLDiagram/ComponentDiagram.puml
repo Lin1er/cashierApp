@@ -1,0 +1,90 @@
+@startuml CashierApp_ComponentDiagram
+
+' Component definition
+package "Cashier Application" {
+
+    ' Main application
+    component [Main Application] as Main
+
+    ' Controllers layer
+    package "Controllers Layer" {
+        component [CashierApp Controller] as CashierApp
+        component [Inventory Controller] as InventoryCtrl
+        component [Transaction Controller] as TransactionCtrl
+    }
+
+    ' Models layer
+    package "Models Layer" {
+        component [Product Model] as ProductModel
+        component [TransactionItem Model] as ItemModel
+        component [Transaction Model] as TransactionModel
+    }
+
+    ' Utils layer
+    package "Utilities Layer" {
+        component [File Manager] as FileManager
+        component [Input Validator] as InputValidator
+    }
+
+    ' Database
+    database "Database" {
+        folder "database/" {
+            file [items.txt] as ItemsDB
+            file [transaction_histories.txt] as TransHistDB
+        }
+    }
+}
+
+' User Interface
+actor "Kasir/Cashier" as User
+
+' Relationships
+User --> Main : interacts with
+
+Main --> CashierApp : runs
+
+CashierApp --> InventoryCtrl : manages products
+CashierApp --> TransactionCtrl : manages transactions
+CashierApp --> InputValidator : validates input
+CashierApp --> FileManager : loads/saves data
+
+InventoryCtrl --> ProductModel : creates/manages
+TransactionCtrl --> TransactionModel : creates/manages
+TransactionCtrl --> InventoryCtrl : updates stock
+
+TransactionModel --> ItemModel : contains
+ItemModel --> ProductModel : references
+
+FileManager --> ItemsDB : read/write
+FileManager --> TransHistDB : read/write
+FileManager --> ProductModel : serializes
+FileManager --> TransactionModel : serializes
+
+note right of FileManager
+  Handles all file I/O operations
+  - Load/Save products
+  - Load/Save transactions
+  - Database directory creation
+end note
+
+note left of InputValidator
+  Validates all user inputs
+  - Integer validation
+  - Double validation
+  - String validation
+  - Confirmation dialogs
+end note
+
+note bottom of ItemsDB
+  Format: id|name|price|stock
+  Example: 1|Buku Tulis|5000.00|100
+end note
+
+note bottom of TransHistDB
+  Format:
+  TRANSACTION|id|total|payment|change|datetime
+  ITEM|productId|name|price|qty|subtotal
+  END
+end note
+
+@enduml

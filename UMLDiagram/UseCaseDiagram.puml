@@ -1,0 +1,78 @@
+@startuml CashierApp_UseCase
+
+left to right direction
+
+' Actors
+actor "Kasir/Cashier" as Cashier
+
+' System boundary
+rectangle "Cashier Application System" {
+
+    ' Product Management Use Cases
+    package "Product Management" {
+        usecase "Add Product" as UC1
+        usecase "Edit Product" as UC2
+        usecase "Delete Product" as UC3
+        usecase "View Products" as UC4
+    }
+
+    ' Transaction Use Cases
+    package "Transaction Management" {
+        usecase "Create New Transaction" as UC5
+        usecase "Add Item to Cart" as UC6
+        usecase "Process Payment" as UC7
+        usecase "Print Receipt" as UC8
+        usecase "View Transaction History" as UC9
+    }
+
+    ' Data Management Use Cases
+    package "Data Management" {
+        usecase "Load Data from Database" as UC10
+        usecase "Save Data to Database" as UC11
+    }
+
+    ' Stock Management
+    usecase "Update Stock" as UC12
+}
+
+' Actor relationships
+Cashier --> UC1
+Cashier --> UC2
+Cashier --> UC3
+Cashier --> UC4
+Cashier --> UC5
+Cashier --> UC9
+Cashier --> UC11
+
+' Include relationships
+UC5 .> UC6 : <<include>>
+UC5 .> UC7 : <<include>>
+UC7 .> UC8 : <<include>>
+UC5 .> UC12 : <<include>>
+UC1 .> UC11 : <<include>>
+UC2 .> UC11 : <<include>>
+UC3 .> UC11 : <<include>>
+
+' Extend relationships
+UC2 ..> UC4 : <<extend>>
+UC3 ..> UC4 : <<extend>>
+
+' System relationships
+UC10 ..> UC1 : <<precedes>>
+UC10 ..> UC5 : <<precedes>>
+
+note right of UC5
+  Creates transaction,
+  adds items, processes
+  payment, and updates
+  inventory stock
+end note
+
+note right of UC11
+  Saves products to
+  database/items.txt and
+  transactions to
+  database/transaction_histories.txt
+end note
+
+@enduml

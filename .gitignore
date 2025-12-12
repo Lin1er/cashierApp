@@ -1,0 +1,34 @@
+# .gitignore untuk Cashier App
+
+# Compiled binaries
+bin/
+build/
+*.exe
+*.out
+*.o
+*.obj
+
+# Database (optional - uncomment if you don't want to track database)
+# database/items.txt
+# database/transaction_histories.txt
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+
+# PlantUML output
+UMLDiagram/output/*.png
+UMLDiagram/output/*.svg
+
+# Backup files
+*.bak
+*.backup
+
+# Logs
+*.log

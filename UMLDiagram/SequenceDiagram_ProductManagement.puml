@@ -1,0 +1,130 @@
+@startuml CashierApp_SequenceDiagram_ProductManagement
+
+actor Cashier
+participant ":CashierApp" as App
+participant ":InventoryController" as IController
+participant ":Product" as Prod
+participant ":FileManager" as FM
+
+== Add Product ==
+
+activate Cashier
+Cashier -> App: Select "Add Product"
+activate App
+
+App -> Cashier: Request product details
+Cashier -> App: Enter name, price, stock
+
+App -> IController: addProduct(name, price, stock)
+activate IController
+
+IController -> Prod: <<create>>(id, name, price, stock)
+activate Prod
+deactivate Prod
+
+IController -> IController: products.push_back(product)
+IController --> App: Product added successfully
+deactivate IController
+
+App --> Cashier: Success message
+deactivate App
+
+== Edit Product ==
+
+Cashier -> App: Select "Edit Product"
+activate App
+
+App -> IController: displayAllProducts()
+activate IController
+IController --> App: show products
+deactivate IController
+
+App --> Cashier: Show product list
+
+Cashier -> App: Enter Product ID & new details
+
+App -> IController: editProduct(id, name, price, stock)
+activate IController
+
+IController -> IController: findProductById(id)
+
+alt product found
+    IController -> Prod: setName(name)
+    activate Prod
+    deactivate Prod
+
+    IController -> Prod: setPrice(price)
+    activate Prod
+    deactivate Prod
+
+    IController -> Prod: setStock(stock)
+    activate Prod
+    deactivate Prod
+
+    IController --> App: return true
+    App --> Cashier: Product updated successfully
+else product not found
+    IController --> App: return false
+    App --> Cashier: Product not found
+end
+
+deactivate IController
+deactivate App
+
+== Delete Product ==
+
+Cashier -> App: Select "Delete Product"
+activate App
+
+App -> IController: displayAllProducts()
+activate IController
+IController --> App: show products
+deactivate IController
+
+Cashier -> App: Enter Product ID
+
+App -> Cashier: Confirm deletion
+Cashier -> App: Confirm
+
+App -> IController: deleteProduct(id)
+activate IController
+
+alt product found
+    IController -> IController: products.erase(id)
+    IController --> App: return true
+    App --> Cashier: Product deleted
+else product not found
+    IController --> App: return false
+    App --> Cashier: Product not found
+end
+
+deactivate IController
+deactivate App
+
+== Save Data ==
+
+Cashier -> App: Select "Save Data"
+activate App
+
+App -> FM: saveProducts(products)
+activate FM
+
+FM -> FM: Open database/items.txt
+
+loop for each product
+    FM -> Prod: toFileFormat()
+    activate Prod
+    Prod --> FM: formatted string
+    deactivate Prod
+
+    FM -> FM: Write to file
+end
+
+FM --> App: Success
+deactivate FM
+
+App --> Cashier: Data saved successfully
+deactivate App
+deactivate Cashier
+
+@enduml

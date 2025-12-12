@@ -1,0 +1,103 @@
+@startuml CashierApp_ActivityDiagram_MainFlow
+
+start
+
+:Load Data from Database;
+note right
+  - Load products from database/items.txt
+  - Load transactions from database/transaction_histories.txt
+end note
+
+repeat
+    :Display Main Menu;
+
+    :Get User Choice;
+
+    if (Choice?) then (Product Management)
+        :Show Product Management Menu;
+        if (Sub-choice?) then (Add Product)
+            :Enter Product Details;
+            :Add Product to Inventory;
+        elseif (Edit Product) then
+            :Display All Products;
+            :Select Product ID;
+            :Enter New Details;
+            :Update Product;
+        elseif (Delete Product) then
+            :Display All Products;
+            :Select Product ID;
+            :Confirm Deletion;
+            :Remove Product;
+        else (View Products)
+            :Display All Products;
+        endif
+
+    elseif (New Transaction) then
+        if (Inventory Empty?) then (yes)
+            :Show Warning Message;
+        else (no)
+            :Create New Transaction;
+
+            repeat
+                :Display Products;
+                :Select Product & Quantity;
+
+                if (Product Exists?) then (no)
+                    :Show Error: Product Not Found;
+                elseif (Stock Sufficient?) then (no)
+                    :Show Error: Insufficient Stock;
+                else (yes)
+                    :Add Item to Cart;
+                    :Update Stock;
+                    :Calculate Subtotal;
+                endif
+
+                :Add More Items?;
+            repeat while (Yes?) is (yes)
+            ->no;
+
+            if (Cart Empty?) then (yes)
+                :Cancel Transaction;
+            else (no)
+                :Display Total;
+                :Enter Payment;
+
+                if (Payment Sufficient?) then (yes)
+                    :Calculate Change;
+                    :Print Receipt;
+                    :Save Transaction to History;
+                    :Show Success Message;
+                else (no)
+                    :Show Insufficient Payment Error;
+                endif
+            endif
+        endif
+
+    elseif (View History) then
+        :Display Transaction History;
+        if (View Details?) then (yes)
+            :Enter Transaction ID;
+            :Display Receipt;
+        endif
+
+    elseif (View Products) then
+        :Display All Products;
+
+    elseif (Save Data) then
+        :Save Products to database/items.txt;
+        :Show Confirmation;
+
+    else (Exit)
+        :Confirm Save Before Exit;
+        if (Save?) then (yes)
+            :Save All Data;
+        endif
+        stop
+    endif
+
+repeat while (Continue?) is (yes)
+->no;
+
+stop
+
+@enduml
